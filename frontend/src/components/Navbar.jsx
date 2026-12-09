@@ -1,9 +1,11 @@
 export default function Navbar({ view, setView, search, setSearch, user, logout, cartCount, setCartOpen, setAuthModal }) {
+  const storeName = import.meta.env.VITE_STORE_NAME || 'E-Commerce';
+
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <button onClick={() => setView('store')} className="text-xl font-bold tracking-tight text-indigo-600 cursor-pointer">
-          TechCart<span className="text-slate-900">.io</span>
+          {storeName}
         </button>
 
         {view === 'store' && (
@@ -11,7 +13,7 @@ export default function Navbar({ view, setView, search, setSearch, user, logout,
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search keyboards, monitors, audio..."
+            placeholder="Search products..."
             className="hidden md:block w-96 px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         )}
