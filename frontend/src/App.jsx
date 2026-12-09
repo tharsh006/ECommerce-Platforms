@@ -1,3 +1,4 @@
+import { API_BASE } from './api';
 import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
@@ -30,19 +31,19 @@ export default function App() {
     const params = new URLSearchParams();
     if (category !== 'All') params.set('category', category);
     if (search.trim()) params.set('q', search.trim());
-    const res = await fetch(`/api/products?${params.toString()}`);
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/products?${params.toString()}`);
     if (res.ok) setProducts(await res.json());
   };
 
   const fetchMyOrders = async () => {
     if (!user) return;
-    const res = await fetch('/api/orders/my', { headers: { Authorization: `Bearer ${user.token}` } });
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/orders/my', { headers: { Authorization: `Bearer ${user.token}` } });
     if (res.ok) setOrders(await res.json());
   };
 
   const fetchAdminOrders = async () => {
     if (user?.role !== 'ADMIN') return;
-    const res = await fetch('/api/admin/orders', { headers: { Authorization: `Bearer ${user.token}` } });
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/admin/orders', { headers: { Authorization: `Bearer ${user.token}` } });
     if (res.ok) setAdminOrders(await res.json());
   };
 
@@ -77,7 +78,7 @@ export default function App() {
 
   const handleCheckout = async () => {
     if (!user) { setCartOpen(false); setAuthModal(true); return; }
-    const res = await fetch('/api/orders/checkout', {
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/orders/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
       body: JSON.stringify({ shippingAddress: address, paymentMethod, items: cart.map((c) => ({ productId: c.id, quantity: c.quantity })) })
@@ -88,12 +89,12 @@ export default function App() {
   };
 
   const cancelOrder = async (id) => {
-    const res = await fetch(`/api/orders/${id}/cancel`, { method: 'PATCH', headers: { Authorization: `Bearer ${user.token}` } });
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/orders/${id}/cancel`, { method: 'PATCH', headers: { Authorization: `Bearer ${user.token}` } });
     if (res.ok) { fetchMyOrders(); notify('Order cancelled'); }
   };
 
   const updateOrderStatus = async (id, status) => {
-    const res = await fetch(`/api/admin/orders/${id}/status`, {
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/admin/orders/${id}/status`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` }, body: JSON.stringify({ status })
     });
     if (res.ok) { fetchAdminOrders(); notify(`Order updated to ${status}`); }
@@ -101,7 +102,7 @@ export default function App() {
 
   const handleAddProduct = async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/products', {
+    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/admin/products', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
       body: JSON.stringify({ ...newProduct, price: parseFloat(newProduct.price), stock: parseInt(newProduct.stock, 10) })
     });
