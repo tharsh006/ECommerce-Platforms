@@ -9,4 +9,4 @@ FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "export SPRING_DATASOURCE_URL=$(echo $SPRING_DATASOURCE_URL | sed 's|^postgresql://|jdbc:postgresql://|'); exec java -Dserver.port=${PORT:-8080} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "CLEAN_URL=$(echo $SPRING_DATASOURCE_URL | sed -E 's|^postgres(ql)?://[^@]+@|jdbc:postgresql://|'); export SPRING_DATASOURCE_URL=$CLEAN_URL; exec java -Dserver.port=${PORT:-8080} -jar app.jar"]
